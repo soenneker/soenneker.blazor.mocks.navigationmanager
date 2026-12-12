@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Components;
 using Soenneker.Tests.HostedUnit;
 using Microsoft.AspNetCore.Components.Routing;
 using System.Threading.Tasks;
@@ -34,5 +35,20 @@ public class MockNavigationManagerTests : HostedUnitTest
         await Assert.That(observed).IsNotNull();
         await Assert.That(observed!.Location).IsEqualTo(_util.Uri);
         await Assert.That(observed.IsNavigationIntercepted).IsFalse();
+    }
+
+    [Test]
+    public async ValueTask Navigation_options_propagate_history_state_and_plain_navigation_clears_it()
+    {
+        var manager = new MockNavigationManager();
+        LocationChangedEventArgs? observed = null;
+        manager.LocationChanged += (_, args) => observed = args;
+
+        manager.NavigateTo("orders", new NavigationOptions { ReplaceHistoryEntry = true, HistoryEntryState = "page=3" });
+        await Assert.That(observed!.Location).IsEqualTo("http://localhost/orders");
+        await Assert.That(observed.HistoryEntryState).IsEqualTo("page=3");
+
+        manager.NavigateTo("next");
+        await Assert.That(observed.HistoryEntryState).IsNull();
     }
 }

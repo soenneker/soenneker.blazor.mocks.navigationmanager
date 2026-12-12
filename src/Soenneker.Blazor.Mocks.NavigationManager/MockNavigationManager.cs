@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Components;
+
 namespace Soenneker.Blazor.Mocks.NavigationManager;
 
 /// <summary>
@@ -16,7 +18,13 @@ public class MockNavigationManager : Microsoft.AspNetCore.Components.NavigationM
 
     protected override void NavigateToCore(string uri, bool forceLoad)
     {
+        NavigateToCore(uri, new NavigationOptions { ForceLoad = forceLoad });
+    }
+
+    protected override void NavigateToCore(string uri, NavigationOptions options)
+    {
         Uri = ToAbsoluteUri(uri).ToString();
+        HistoryEntryState = options.HistoryEntryState;
         NotifyLocationChanged(isInterceptedLink: false);
     }
 }
